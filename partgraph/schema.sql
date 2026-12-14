@@ -50,14 +50,21 @@ CREATE TABLE IF NOT EXISTS extracted_specs (
     is_valid          INTEGER NOT NULL CHECK (is_valid IN (0, 1))
 );
 
+-- ===== Matching output =====
+-- Tables 4-7 are DERIVED: every matcher run deletes and rebuilds them from
+-- raw data + human decisions. Only table 8 (human decisions) is never wiped.
+
 -- 4. Canonical parts: one row per real-world part, built from observed data only
 --    (never copied from the evaluation answer key).
 CREATE TABLE IF NOT EXISTS canonical_parts (
     part_id           INTEGER PRIMARY KEY,
+    seed_raw_id       INTEGER NOT NULL UNIQUE REFERENCES raw_records (raw_id),
+                                          -- the record that founded this part: a stable identity
+    part_key          TEXT,               -- normalized part number, e.g. 'BRK-42'
     display_name      TEXT NOT NULL,      -- e.g. 'Bracket 42'
     revision          TEXT,
     category          TEXT,
-    material          TEXT,
+    material          TEXT,               -- e.g. 'steel S275' or 'steel (grade unknown)'
     thickness_mm      REAL,
     width_mm          REAL,
     length_mm         REAL,
@@ -69,7 +76,7 @@ CREATE TABLE IF NOT EXISTS canonical_parts (
 );
 
 -- 5. Record links: which raw record belongs to which canonical part, and why.
---    A raw record has at most one active link.
+--    A raw record has at most one link. The founding record links to its own part.
 CREATE TABLE IF NOT EXISTS record_links (
     link_id         INTEGER PRIMARY KEY,
     raw_id          INTEGER NOT NULL UNIQUE REFERENCES raw_records (raw_id),
@@ -82,19 +89,35 @@ CREATE TABLE IF NOT EXISTS record_links (
     created_at      TEXT NOT NULL
 );
 
--- 6. Review queue: uncertain matches waiting for a person.
---    Decisions are kept and respected when the matcher runs again.
+-- 6. Review queue: uncertain matches waiting for a person (pending only; rebuilt each run).
 CREATE TABLE IF NOT EXISTS review_queue (
     review_id          INTEGER PRIMARY KEY,
-    raw_id             INTEGER NOT NULL REFERENCES raw_records (raw_id),
+    raw_id             INTEGER NOT NULL UNIQUE REFERENCES raw_records (raw_id),
     candidate_part_id  INTEGER NOT NULL REFERENCES canonical_parts (part_id),
     score              REAL NOT NULL,
-    evidence           TEXT NOT NULL,     -- JSON: why this was sent to review
-    status             TEXT NOT NULL DEFAULT 'pending'
-                         CHECK (status IN ('pending', 'accepted', 'rejected')),
-    reviewer_note      TEXT,
+    reason             TEXT NOT NULL,     -- why a person is needed (mid score, close call, ...)
+    evidence           TEXT NOT NULL,     -- JSON: signals for the top candidates
     config_version     TEXT NOT NULL,
-    created_at         TEXT NOT NULL,
-    decided_at         TEXT,
-    UNIQUE (raw_id, candidate_part_id)
+    created_at         TEXT NOT NULL
+);
+
+-- 7. Unmatched records: reported with a reason, never silently dropped.
+CREATE TABLE IF NOT EXISTS unmatched_records (
+    raw_id          INTEGER PRIMARY KEY REFERENCES raw_records (raw_id),
+    reason          TEXT NOT NULL,
+    best_score      REAL,
+    evidence        TEXT NOT NULL,        -- JSON
+    config_version  TEXT NOT NULL
+);
+
+-- 8. Human review decisions: the only matching state that survives re-runs.
+--    They refer to stable IDs (record + founding record of the part), not rebuilt part IDs.
+CREATE TABLE IF NOT EXISTS review_decisions (
+    decision_id          INTEGER PRIMARY KEY,
+    raw_id               INTEGER NOT NULL REFERENCES raw_records (raw_id),
+    candidate_seed_raw_id INTEGER NOT NULL REFERENCES raw_records (raw_id),
+    decision             TEXT NOT NULL CHECK (decision IN ('accepted', 'rejected')),
+    reviewer_note        TEXT,
+    decided_at           TEXT NOT NULL,
+    UNIQUE (raw_id, candidate_seed_raw_id)
 );

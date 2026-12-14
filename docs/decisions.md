@@ -163,3 +163,52 @@ Short records of the main design choices. Each one: problem, decision, alternati
 - **Next step at a real customer:**
   - Use the ERP's vendor IDs as the primary supplier key, with name matching only as a fallback.
   - Learn prefix and abbreviation lists from the customer's own part-numbering scheme.
+
+---
+
+## D11. Matching against accumulated part profiles, with a spec-conflict veto
+
+- **Problem:** Link records that describe the same part, keep look-alikes apart, and know when to ask a person.
+- **Decision:**
+  - **Order:** spec sheets first, then purchase orders, then quality reports; within each, records that state more go first. Each record is compared with existing canonical parts, not with other records.
+  - **Profiles:** a part's profile accumulates known values from its linked records and never overwrites them. A record that conflicts with any known value conflicts with the part, which prevents A~B~C chaining.
+  - **Blocking:** compare only parts with the same family prefix and a similar key (fuzzy ratio ≥ 80), plus any part already holding a record with the same lot number.
+  - **Score:** a weighted mix of the evidence present on both sides: part-number similarity 0.45, attribute agreement 0.35, text 0.10, lot match 0.30, re-scaled to what's present. It's a score, not a probability.
+  - **Veto:** any known-vs-known conflict blocks auto-linking. That covers material, any dimension beyond 0.1 mm, revision, category, hole count, and a part-number variant suffix (BRK-42 vs BRK-42-HD).
+  - **Routing:**
+    - score ≥ 0.85 with no conflict → auto-link, unless a second candidate is within 0.05 (then review);
+    - 0.60–0.85 → review;
+    - otherwise a spec or PO founds a new part, while quality reports and records with no part number are reported as unmatched with a reason.
+  - **Config:** all settings live in `match/config.py` with a version stored on every link.
+- **Alternatives:**
+  - Pairwise record clustering (transitive closure): rejected because it chains through weak links.
+  - An ML classifier: rejected because there's no labeled customer data yet, and its decisions are harder to explain.
+- **Evidence (fixture, v2):**
+  - The Bracket 42 question is answered end to end: 4 spellings plus the spec are linked, with the $15,000 illustrative gap, the incident attributed by lot, the incident with no supplier left unattributed, and the 5 mm part "similar, not interchangeable".
+  - Checked against the answer key: 1 mixed part and 3 split look-alikes.
+- **Failure cases found (kept for Stage 4 write-up, not hand-tuned on the fixture):**
+  1. A look-alike order with its "-HD" suffix dropped (PO says `HSG-0350`, but it is the aluminum HD part) founded the Housing 350 part. The true Housing 350 orders, which never state a material, then joined it. Nothing in the data contradicts the merge. Possible fix: send "the ID says base part, but the attributes match the variant" cases to review.
+  2. Look-alike orders with a dropped suffix split off from their spec-founded HD part (variant conflict). This is the conservative failure: a missed comparison, not a wrong merge.
+- **Found and fixed during development (v1 → v2):**
+  - `HSG-350` vs `HSG-350-HD` scored as 82% similar, which merged an ABS housing into an aluminum look-alike. Variant suffixes are now a conflict.
+  - Category inferred from the prefix was double-counting the ID evidence, so category now vetoes but isn't scored.
+- **Limitations:**
+  - Results depend on processing order.
+  - A text-only quality report with an exact key auto-links with little evidence.
+  - `part_key` isn't unique: a rejected record can found a second part with the same key.
+- **Next step:** Tune weights and thresholds on the dev set only, then measure on the held-out test set against two baselines (exact key, fuzzy text).
+
+---
+
+## D12. Rebuild matching output every run; human decisions are the only lasting state
+
+- **Problem:** Reviewers' decisions must survive re-runs, but canonical part IDs are rebuilt each run.
+- **Decision:**
+  - `canonical_parts`, `record_links`, `review_queue` and `unmatched_records` are deleted and rebuilt in one transaction on every run.
+  - `review_decisions` is never wiped. It stores (record, founding record of the part, accepted/rejected, note), using stable raw-record IDs rather than rebuilt part IDs.
+  - Each run applies accepted decisions first and skips rejected pairs.
+- **Alternative:** Update links in place incrementally.
+- **Trade-off:** A full rebuild costs more compute but is always consistent with the current code, config and decisions; there's no leftover output from old bugs. At this size a run takes well under a second.
+- **Evidence:** A test rejects a link, re-runs, accepts it, then re-runs twice; the link holds, marked "human", with the reviewer's note.
+- **Limitation:** If the founding record of a part changes (e.g. a new richer spec arrives), an accepted decision may point at a seed that no longer founds a part. In that case the record falls back to normal matching.
+- **Next step at scale:** Rebuild incrementally per blocking group, and keep decisions as an audit log with the reviewer's identity.

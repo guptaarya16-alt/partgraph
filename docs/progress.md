@@ -7,7 +7,8 @@
 - [x] Ingest with provenance (idempotent, versioned, per-file transactions)
 - [x] Extract spec PDFs -> Pydantic (units, evidence, flagged errors, untrusted text)
 - [x] Match step 1: normalization (part keys, materials, descriptions, suppliers)
-- [ ] Match step 2: blocking, scoring, spec veto, routing -> Bracket 42 answered end to end
+- [x] Match step 2: blocking, scoring, spec veto, routing, persistent review decisions
+- [x] Bracket 42 answered end to end (`python -m partgraph.demo fixture`)
 
 ## Tuesday Dec 15: credibility
 - [ ] Scaled data with look-alikes and revision conflicts
