@@ -3,7 +3,6 @@ persistent human decisions, nothing dropped, and the Bracket 42 answer end to en
 
 import pytest
 
-from partgraph.business.part360 import find_part, find_similar_parts, incidents, price_gap
 from partgraph.db import connect, init_db
 from partgraph.extract.spec_parser import extract_all_specs
 from partgraph.generate.dataset import CONFIGS, generate
@@ -90,6 +89,12 @@ def link_of(conn, po_number):
         (po_number,)).fetchone()
 
 
+def find_part(conn, part_key):
+    """The part with this key founded first (spec sheets are processed first)."""
+    return conn.execute("SELECT * FROM canonical_parts WHERE part_key = ? ORDER BY part_id",
+                        (part_key,)).fetchone()
+
+
 def test_every_record_is_linked_reviewed_or_reported(conn):
     total = conn.execute("SELECT COUNT(*) FROM raw_records").fetchone()[0]
     accounted = sum(conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
@@ -127,19 +132,3 @@ def test_human_decisions_persist_across_reruns(conn):
     assert link["part_key"] == "BRK-42"
     assert link["decided_by"] == "human"
     assert link["reviewer_note"] == "confirmed by engineering"
-
-
-def test_bracket_42_answer_end_to_end(conn):
-    part = find_part(conn, "BRK-42")
-    gap = price_gap(conn, part["part_id"])
-    assert gap.illustrative_gross_opportunity == 15000.0
-    assert gap.lowest_price == 25.0
-
-    by_id = {i.reference_as_written: i for i in incidents(conn, part["part_id"])}
-    assert "matches" in by_id["brk42"].attribution              # confirmed by lot
-    assert by_id["bracket 42"].supplier is None                 # uncertainty shown, not guessed
-    assert "not attributed" in by_id["bracket 42"].attribution
-
-    similar = {s["name"]: s for s in find_similar_parts(conn, part["part_id"])}
-    assert similar["Bracket 42 HD"]["relationship"] == "similar, not interchangeable"
-    assert any("thickness" in c for c in similar["Bracket 42 HD"]["conflicts"])

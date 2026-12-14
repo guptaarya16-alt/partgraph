@@ -14,7 +14,8 @@
 - [ ] Scaled data with look-alikes and revision conflicts
 - [ ] Attribute similarity + spec veto
 - [x] Baselines, test-set evaluation, threshold sweep, failure examples (`python -m partgraph.evaluate`)
-- [ ] Review queue, business functions, Streamlit dashboard
+- [x] Business functions: search, part 360, similar parts, price gaps, supplier quality
+- [ ] Streamlit dashboard with review tab
 
 ## Wednesday Dec 16: interview-ready
 - [ ] (morning, before freeze) A: multi-seed results in the evaluation report (mean + range).

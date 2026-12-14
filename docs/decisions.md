@@ -237,3 +237,18 @@ Short records of the main design choices. Each one: problem, decision, alternati
   - Seeds-as-identity grading depends on processing order.
   - Review is counted as workload, not graded, so a matcher could inflate precision by reviewing everything. That's why the review queue size is always reported next to precision.
 - **Next step at a real customer:** A few hundred records labeled by the customer's buyers and engineers become the test set and the pilot's acceptance criteria. Agree the precision target and the review budget up front.
+
+---
+
+## D14. Five typed, read-only business functions as the only way to read results
+
+- **Problem:** Buyers need answers (savings, part history, supplier risk), not linked rows. Every consumer (the dashboard now, possibly an AI agent later) must apply the same rules.
+- **Decision:** `partgraph/business/functions.py` exposes `search_parts`, `get_part_360`, `find_similar_parts`, `price_gaps` and `supplier_quality_summary`.
+  - Each returns dataclasses rather than SQL rows, includes source records and caveats, and is read-only (a test checks that table counts don't change).
+  - **Price gaps:** only purchases of the same canonical part are compared. Different currency or unit of measure means the purchase is excluded and listed in the caveats, not converted. Gaps under 5% are ignored as noise. Records still in review are excluded and counted. The headline figure is called "illustrative gross opportunity", never savings.
+  - **Supplier quality:** rate = incidents confirmed by lot ÷ lots received from that supplier. Incidents that only name the supplier are counted separately and kept out of the rate. Reports naming no supplier aren't attributed. A small-sample warning appears below 10 lots.
+  - **Similar parts:** same category and ≥ 3 agreeing attributes. Any conflict means "similar, not interchangeable"; none means "possible duplicate (unconfirmed)", which is counted separately from confirmed duplicates.
+- **Alternative:** Let the dashboard or an LLM query the tables directly (text-to-SQL). Rejected: rules get re-implemented inconsistently, and a model could compare prices of non-identical parts or write unsafe queries.
+- **Evidence:** Dev set: 48 parts with gaps, $111k illustrative in total. The measured rates for Halvorsen (37.9/100 lots) and Quillon (32.1) are close to the generator's hidden defect rates (45%, 35%), so the method recovers the signal. 11 tests, including Bracket 42 end to end.
+- **Limitations:** Lot-based rates assume one lot per purchase-order line. Search is simple fuzzy matching, not ranked retrieval.
+- **Next step:** Expose the same five functions as MCP tools (stretch goal), so an agent can answer buyer questions without ever writing SQL.
