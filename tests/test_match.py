@@ -132,3 +132,18 @@ def test_human_decisions_persist_across_reruns(conn):
     assert link["part_key"] == "BRK-42"
     assert link["decided_by"] == "human"
     assert link["reviewer_note"] == "confirmed by engineering"
+
+
+def test_only_latest_spec_version_is_matched(conn, tmp_path):
+    """A re-sent, changed spec PDF is stored as a new version; matching must use only the newest."""
+    from partgraph.extract.spec_parser import extract_all_specs
+    from partgraph.ingest.loaders import load_spec_pdfs
+    from partgraph.match.features import spec_features
+    spec_dir = next(tmp_path.glob("data/fixture/specs"))
+    before = len(spec_features(conn))
+    pdf = sorted(spec_dir.glob("*.pdf"))[0]
+    pdf.write_bytes(pdf.read_bytes() + b"\n% re-sent")       # same content, new bytes
+    load_spec_pdfs(conn, spec_dir)
+    extract_all_specs(conn)
+    assert conn.execute("SELECT COUNT(*) FROM raw_records WHERE source_type='spec'").fetchone()[0] == before + 1
+    assert len(spec_features(conn)) == before

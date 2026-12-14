@@ -67,9 +67,11 @@ def build_supplier_table(conn: sqlite3.Connection) -> dict[str, str]:
 
 
 def spec_features(conn: sqlite3.Connection) -> list[RecordFeatures]:
-    rows = conn.execute(
+    # Only the latest version of each document: older versions stay stored for audit, not matched.
+    latest = {raw["raw_id"] for raw in latest_raw_records(conn, "spec")}
+    rows = [row for row in conn.execute(
         """SELECT s.*, r.source_ref FROM extracted_specs s
-           JOIN raw_records r ON r.raw_id = s.raw_id ORDER BY s.raw_id""").fetchall()
+           JOIN raw_records r ON r.raw_id = s.raw_id ORDER BY s.raw_id""") if row["raw_id"] in latest]
     features = []
     for row in rows:
         part_id = normalize_part_number(row["part_ref"]) or normalize_part_number(row["part_name"])

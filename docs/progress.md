@@ -15,7 +15,7 @@
 - [ ] Attribute similarity + spec veto
 - [x] Baselines, test-set evaluation, threshold sweep, failure examples (`python -m partgraph.evaluate`)
 - [x] Business functions: search, part 360, similar parts, price gaps, supplier quality
-- [ ] Streamlit dashboard with review tab
+- [x] Streamlit dashboard with review tab (`uv run streamlit run app.py`), pipeline command
 
 ## Wednesday Dec 16: interview-ready
 - [ ] (morning, before freeze) A: multi-seed results in the evaluation report (mean + range).

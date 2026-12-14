@@ -252,3 +252,27 @@ Short records of the main design choices. Each one: problem, decision, alternati
 - **Evidence:** Dev set: 48 parts with gaps, $111k illustrative in total. The measured rates for Halvorsen (37.9/100 lots) and Quillon (32.1) are close to the generator's hidden defect rates (45%, 35%), so the method recovers the signal. 11 tests, including Bracket 42 end to end.
 - **Limitations:** Lot-based rates assume one lot per purchase-order line. Search is simple fuzzy matching, not ranked retrieval.
 - **Next step:** Expose the same five functions as MCP tools (stretch goal), so an agent can answer buyer questions without ever writing SQL.
+
+---
+
+## D15. Streamlit dashboard as a thin layer over the business functions
+
+- **Problem:** Buyers and executives need one screen that shows opportunities, a part's full story, quality risk and the review work, with the evidence and caveats visible.
+- **Decision:**
+  - A single Streamlit page (`app.py`): top metrics, then four tabs (Opportunities with supplier quality, Part 360, Review queue, How accurate is it).
+  - It reads only through `business/functions.py` and writes only via `record_decision` + `resolve`, so it has no business logic of its own.
+  - Measured precision is read from `evaluation/results/metrics.json`, never typed in.
+  - Every screen is labeled as simulated, and opportunity figures are labeled "illustrative gross".
+  - `python -m partgraph.pipeline <dataset>` builds or refreshes a dataset's database in one command and keeps review decisions.
+- **Alternative:** React + FastAPI. That's the right shape for a multi-user product, but here it's two extra codebases with no demo benefit.
+- **Trade-off:**
+  - Streamlit re-runs the whole script on each interaction. That's fine at this size, but it isn't built for many concurrent users.
+  - There's no login, so reviewer identity isn't recorded (the note field stands in for it).
+- **Evidence:** Headless tests (Streamlit AppTest) render all tabs and click Accept on a review item; the decision is saved and the record is linked as "human".
+- **Bugs found while wiring it up:**
+  - ReportLab stamped a creation time into PDFs, so regenerating data created "new" spec versions. Fixed with `invariant=1`, and the determinism test now compares PDF bytes.
+  - Matching read every extracted spec version instead of only the latest, so duplicates inflated dev links from 121 to 138. Fixed, with a regression test.
+- **Next step at a real customer:**
+  - Put the same five functions behind a REST API with authentication.
+  - Record reviewer identity from login.
+  - Build a proper frontend if the pilot moves toward production.

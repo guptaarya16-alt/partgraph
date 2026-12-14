@@ -385,3 +385,60 @@ def supplier_quality_summary(conn: sqlite3.Connection,
             round(hits / lots * 100, 1) if lots else None,
             severity.get(name, {}), caveats))
     return sorted(result, key=lambda s: -(s.incidents_per_100_lots or 0))
+
+
+# ---------- Review queue (read side; decisions are written by match.resolve.record_decision) ----------
+
+@dataclass
+class ReviewItem:
+    raw_id: int
+    source_type: str
+    source_ref: str
+    as_written: str
+    details: str                    # the record's description / defect text
+    candidate_part_id: int
+    candidate_name: str
+    score: float
+    reason: str
+    candidates: list[dict]          # top candidates with supporting / conflicting signals
+
+
+@dataclass
+class Decision:
+    source_ref: str
+    as_written: str
+    part_name: str | None
+    decision: str
+    note: str | None
+    decided_at: str
+
+
+def pending_reviews(conn: sqlite3.Connection) -> list[ReviewItem]:
+    items = []
+    for row in conn.execute(
+            """SELECT q.*, r.source_type, r.source_ref, r.payload, p.display_name
+               FROM review_queue q JOIN raw_records r USING (raw_id)
+               JOIN canonical_parts p ON p.part_id = q.candidate_part_id ORDER BY q.score DESC"""):
+        payload = json.loads(row["payload"])
+        details = payload.get("description") or payload.get("defect") or ""
+        items.append(ReviewItem(
+            row["raw_id"], row["source_type"], row["source_ref"],
+            _as_written(row["source_type"], payload, conn, row["raw_id"]), details,
+            row["candidate_part_id"], row["display_name"], row["score"], row["reason"],
+            json.loads(row["evidence"]).get("candidates", [])))
+    return items
+
+
+def decision_history(conn: sqlite3.Connection) -> list[Decision]:
+    result = []
+    for row in conn.execute(
+            """SELECT d.*, r.source_type, r.source_ref, r.payload, p.display_name
+               FROM review_decisions d JOIN raw_records r USING (raw_id)
+               LEFT JOIN canonical_parts p ON p.seed_raw_id = d.candidate_seed_raw_id
+               ORDER BY d.decided_at DESC"""):
+        payload = json.loads(row["payload"])
+        result.append(Decision(row["source_ref"],
+                               _as_written(row["source_type"], payload, conn, row["raw_id"]),
+                               row["display_name"], row["decision"], row["reviewer_note"],
+                               row["decided_at"]))
+    return result

@@ -165,7 +165,8 @@ def write_spec_pdf(rng, path: Path, part: TruePart, doc_id: str, notes: str = ""
         lines.append(("Notes", notes))
 
     # pageCompression=0 keeps text readable in the raw file (also lets the leakage test scan it).
-    pdf = canvas.Canvas(str(path), pagesize=A4, pageCompression=0)
+    # invariant=1 removes the creation timestamp, so the same seed gives byte-identical PDFs.
+    pdf = canvas.Canvas(str(path), pagesize=A4, pageCompression=0, invariant=1)
     pdf.setFont("Helvetica-Bold", 16)
     pdf.drawString(50, 790, "ENGINEERING SPECIFICATION - Acme Machinery (fictional)")
     pdf.setFont("Helvetica", 11)

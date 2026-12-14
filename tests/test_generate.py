@@ -67,6 +67,8 @@ def test_same_seed_gives_identical_files(tmp_path):
     a_csv = (tmp_path / "a/data/fixture/erp_purchase_orders.csv").read_text()
     b_csv = (tmp_path / "b/data/fixture/erp_purchase_orders.csv").read_text()
     assert a_csv == b_csv
+    for pdf in (tmp_path / "a/data/fixture/specs").glob("*.pdf"):
+        assert pdf.read_bytes() == (tmp_path / "b/data/fixture/specs" / pdf.name).read_bytes()
 
 
 def test_different_seed_gives_different_data(tmp_path):
