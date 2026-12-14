@@ -17,6 +17,11 @@
 - [ ] Review queue, business functions, Streamlit dashboard
 
 ## Wednesday Dec 16: interview-ready
+- [ ] (morning, before freeze) A: multi-seed results in the evaluation report (mean + range).
+      Quick check already done: 10 test seeds, hybrid precision 97.9% mean (95.9-100%),
+      exact baseline 92.2% (87.9-96.5%)
+- [ ] (if time) B: unseen-mess robustness test (new abbreviations, supplier spellings, unit formats)
+- [ ] (if time) v4: variant-aware review fix, judged on dev, measured on a fresh test seed
 - [ ] Feature freeze, fresh-clone test
 - [ ] README, architecture diagram, results, limitations, customer-pilot.md
 - [ ] Demo video + screenshots
