@@ -6,7 +6,8 @@
 - [x] Small fixture + ground truth (Bracket 42 story, 5 mm trap, leakage tests)
 - [x] Ingest with provenance (idempotent, versioned, per-file transactions)
 - [x] Extract spec PDFs -> Pydantic (units, evidence, flagged errors, untrusted text)
-- [ ] Match -> Bracket 42 answered end to end
+- [x] Match step 1: normalization (part keys, materials, descriptions, suppliers)
+- [ ] Match step 2: blocking, scoring, spec veto, routing -> Bracket 42 answered end to end
 
 ## Tuesday Dec 15: credibility
 - [ ] Scaled data with look-alikes and revision conflicts

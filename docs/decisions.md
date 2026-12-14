@@ -142,3 +142,24 @@ Short records of the main design choices. Each one: problem, decision, alternati
 - **Next step at a real customer:**
   - Use an LLM (or OCR plus an LLM) only for unfamiliar layouts, with output forced through this same Pydantic model.
   - Flagged records and low-confidence fields go to human review; the document is never allowed to decide.
+
+---
+
+## D10. Normalization: one vocabulary, "unknown" instead of guesses
+
+- **Problem:** The same part is written as "BRK-0042", "BKT42-B", "brk42" and "Bracket 42 Rev B"; one supplier appears under 2–3 spellings; materials appear as "SS304", "STL" or "AL 6061-T6". Nothing can be compared until these agree.
+- **Decision:** Every spec, purchase order and quality report becomes one `RecordFeatures` shape: part key, revision, category, material, dimensions in mm, hole count, supplier, lot and cleaned text.
+  - **Part numbers:** prefix aliases (BKT/BRKT/Bracket → BRK), leading zeros dropped, revision read from "Rev B" or a single trailing letter. Longer suffixes like "HD" stay in the key, because they usually mark a different part.
+  - **Materials:** a family plus an optional grade. An unknown grade ("STL") is compatible with any steel grade; a different family or a different known grade is a conflict.
+  - **Descriptions:** only labelled sizes are read (T=, OD, L=, WxL, "N holes"). A bare "3MM" is ignored because we can't tell which dimension it is.
+  - **Suppliers:** abbreviations are expanded and legal suffixes removed, then names are grouped with fuzzy matching (rapidfuzz token_set_ratio ≥ 90).
+- **Alternative:** A hand-maintained alias list for parts and suppliers. Rejected: it doesn't exist at a new customer, and it doesn't scale.
+- **Assumption to confirm with the customer:** "60x120" in ERP descriptions is in millimetres (plant convention).
+- **Evidence:** In the fixture, 19 supplier spellings group into 8 suppliers. All four Bracket 42 spellings give `BRK-42`, while the trap stays `BRK-42-HD`. 53 of 57 records get a part key; the other 4 are genuinely unidentifiable.
+- **Limitations:**
+  - Prefix aliases and abbreviations are a hand-written list for this data's families.
+  - A typo in the digits gives a different key; fuzzy scoring in matching has to catch it.
+  - token_set_ratio could merge two different suppliers if one's name is fully contained in the other's.
+- **Next step at a real customer:**
+  - Use the ERP's vendor IDs as the primary supplier key, with name matching only as a fallback.
+  - Learn prefix and abbreviation lists from the customer's own part-numbering scheme.
