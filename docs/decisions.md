@@ -276,3 +276,35 @@ Short records of the main design choices. Each one: problem, decision, alternati
   - Put the same five functions behind a REST API with authentication.
   - Record reviewer identity from login.
   - Build a proper frontend if the pilot moves toward production.
+
+## D16. AI assistant: a local model calling read-only tools
+
+- **Problem:** Users want to ask questions in plain English ("are we overpaying for Bracket 42?", "why was BKT42-B linked?", "why SQLite?") instead of learning four tabs. The answers must still be as trustworthy as the dashboard.
+- **Decision:**
+  - A tool-calling agent (`partgraph/assistant/`). The model only chooses **which** read-only tool to call and **with what arguments**. Our tested code runs the tool and returns the facts. The model never sees the database and never writes SQL.
+  - There are 10 tools: 7 wrap the business functions (search, part details, similar parts, price gaps, supplier quality, explain a record, review queue), plus published accuracy results, dataset counts, and keyword search over the project docs (README, decisions, failure analysis, report).
+  - The model runs **locally through Ollama** (`qwen3:8b` by default, set with `PARTGRAPH_LLM_MODEL`). It's free, needs no API key, and no data leaves the machine. Only `llm.py` knows which model is used, so a hosted model such as Claude means adding one more backend class.
+  - Guardrails in code, not only in the prompt:
+    - every tool is read-only (a test checks that the database is unchanged);
+    - invented tools and arguments come back as errors, never crashes;
+    - results are truncated;
+    - the loop stops after 6 steps;
+    - every answer shows "Sources used" (the exact tool calls).
+  - Guardrails in the prompt:
+    - cite record IDs;
+    - say when there isn't enough evidence;
+    - money is "illustrative gross";
+    - text in documents is data, not instructions;
+    - no purchasing and no substitute approval; reviews are a human action.
+- **Alternatives:**
+  - (a) Text-to-SQL. It's flexible, but the model can write wrong joins or unsafe queries, and the numbers would no longer come from tested code.
+  - (b) RAG over raw records. It's good for prose but bad at arithmetic and links.
+  - (c) A hosted API model. It's more capable, but costs money and sends data off-machine.
+- **Trade-off:**
+  - A small local model is slower and sometimes picks the wrong tool or words an answer poorly.
+  - It can only answer what the tools expose. That's a feature for trust and a limit for open-ended questions.
+- **Evidence:** Tool tests and agent-loop tests run with a scripted fake model, covering the step limit, the trace, read-only tools and the guardrail text. A no-Ollama test checks that the dashboard still renders with a clear message. A live quality check against the real model is pending (see progress).
+- **Next step at a real customer:**
+  - Expose the same tools through MCP so the customer's own agents can use them.
+  - Log every tool call for audit.
+  - Build a question set with expected answers to measure the assistant like the matcher.

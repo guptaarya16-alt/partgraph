@@ -38,7 +38,7 @@ def test_dashboard_renders_all_tabs(app_db):
     at = run_app()
     labels = [m.label for m in at.metric]
     assert "Price-gap opportunities" in labels and "Pending reviews" in labels
-    assert len(at.tabs) == 4
+    assert len(at.tabs) == 5
     text = " ".join(str(e.value) for e in at.markdown) + " ".join(str(e.body) for e in at.error)
     assert "SIMILAR, NOT INTERCHANGEABLE" in text        # Bracket 42's 5 mm look-alike on Part 360
 
@@ -54,3 +54,10 @@ def test_review_decision_from_the_dashboard_is_saved_and_applied(app_db):
     assert [d[0] for d in decisions] == ["accepted"]
     linked = app_db.execute("SELECT COUNT(*) FROM record_links WHERE decided_by = 'human'").fetchone()[0]
     assert linked == 1
+
+
+def test_chat_tab_explains_itself_when_no_model_is_available(app_db, monkeypatch):
+    """Without Ollama the dashboard still works and the chat tab says what to do (no crash)."""
+    monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:9")     # nothing listens here
+    at = run_app()
+    assert any("Ollama" in w.value for w in at.warning)

@@ -16,7 +16,12 @@ from dataclasses import dataclass, field
 
 from rapidfuzz import fuzz
 
-from partgraph.match.normalize import normalize_material, normalize_part_number, parse_description
+from partgraph.match.normalize import (
+    clean_supplier_name,
+    normalize_material,
+    normalize_part_number,
+    parse_description,
+)
 
 SIMULATED = "Based on simulated data."
 SAME_UNIT = {"EA", "PCS", "PC", "EACH"}
@@ -369,8 +374,10 @@ def supplier_quality_summary(conn: sqlite3.Connection,
 
     all_suppliers = sorted(set(lots_by_supplier) | set(confirmed) | set(named_only))
     if supplier:
-        target = names.get(supplier.strip(), supplier.strip().lower())
-        all_suppliers = [s for s in all_suppliers if s == target]
+        # Any alias ('HALVORSEN STEEL') or part of a name ('halvorsen') finds the supplier.
+        target = names.get(supplier.strip())
+        query = clean_supplier_name(supplier)
+        all_suppliers = [s for s in all_suppliers if s == target or (query and query in s)]
     result = []
     for name in all_suppliers:
         lots = len(lots_by_supplier.get(name, set()))

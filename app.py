@@ -22,6 +22,8 @@ from partgraph.business.functions import (
     search_parts,
     supplier_quality_summary,
 )
+from partgraph.assistant.agent import ask, format_tool_use, history_turn
+from partgraph.assistant.llm import OllamaBackend
 from partgraph.db import connect, get_db_path
 from partgraph.match.resolve import record_decision, resolve
 
@@ -97,8 +99,8 @@ c3.metric("Auto-link precision (measured)",
           else "run python -m partgraph.evaluate", delta_color="off")
 c4.metric("Pending reviews", len(reviews), "matches waiting for a person", delta_color="off")
 
-tab_opps, tab_part, tab_review, tab_eval = st.tabs(
-    ["💰 Opportunities", "🔩 Part 360", "✅ Review queue", "📏 How accurate is it?"])
+tab_opps, tab_part, tab_review, tab_eval, tab_chat = st.tabs(
+    ["💰 Opportunities", "🔩 Part 360", "✅ Review queue", "📏 How accurate is it?", "💬 Ask PartGraph"])
 
 # ---------- Opportunities ----------
 
@@ -264,3 +266,45 @@ with tab_eval:
         st.markdown("#### Threshold trade-off (test set)")
         st.dataframe(pd.DataFrame(metrics["test"]["sweep"]), hide_index=True, use_container_width=True)
         st.markdown("Full write-up: `evaluation/results/report.md` and `docs/failure-analysis.md`.")
+
+
+# ---------- Ask PartGraph (chatbot) ----------
+
+@st.cache_resource
+def llm_backend():
+    return OllamaBackend()
+
+
+with tab_chat:
+    st.subheader("Ask about the parts, the data, or how PartGraph works")
+    st.caption("A local open-source model (free, nothing leaves this machine) answers by calling the "
+               "same read-only functions this dashboard uses. It can't change data, approve matches "
+               "or buy anything. Expand \"Sources used\" under an answer to see exactly what it looked up.")
+    try:
+        ready, status = llm_backend().status()
+    except Exception as exc:      # e.g. the ollama package is missing
+        ready, status = False, f"Chat unavailable: {exc}"
+    (st.caption if ready else st.warning)(status)
+
+    chat_key = f"chat_{st.session_state['dataset']}"      # separate conversation per dataset
+    chat = st.session_state.setdefault(chat_key, [])      # [(question, Answer)]
+    for question, answer in chat:
+        st.chat_message("user").write(question)
+        with st.chat_message("assistant"):
+            st.markdown(answer.text)
+            if answer.tool_uses:
+                with st.expander(f"Sources used ({len(answer.tool_uses)})"):
+                    for use in answer.tool_uses:
+                        st.code(format_tool_use(use), language=None)
+
+    question = st.chat_input("e.g. Are we paying different prices for Bracket 42?", disabled=not ready)
+    if question:
+        history = [turn for q, a in chat[-3:] for turn in history_turn(q, a)]
+        with st.spinner("Looking it up…"):
+            try:
+                answer = ask(conn, llm_backend(), question, history)
+            except Exception as exc:
+                st.error(f"The model call failed: {exc}")
+                st.stop()
+        chat.append((question, answer))
+        st.rerun()
