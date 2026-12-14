@@ -75,6 +75,7 @@ class Comparison:
     score: float
     supporting: list[str]
     conflicting: list[str]
+    different_part_number: bool = False   # both have part numbers and they differ
 
     @property
     def vetoed(self) -> bool:
@@ -143,4 +144,5 @@ def compare(record: RecordFeatures, part: PartProfile, config: MatchConfig) -> C
 
     total_weight = sum(w for w, _ in components.values())
     score = sum(w * s for w, s in components.values()) / total_weight if total_weight else 0.0
-    return Comparison(part, round(score, 3), supporting, conflicting)
+    different_ids = bool(record.part_key and part.part_key and record.part_key != part.part_key)
+    return Comparison(part, round(score, 3), supporting, conflicting, different_ids)

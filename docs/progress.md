@@ -13,7 +13,7 @@
 ## Tuesday Dec 15: credibility
 - [ ] Scaled data with look-alikes and revision conflicts
 - [ ] Attribute similarity + spec veto
-- [ ] Baselines, test-set evaluation, threshold sweep, failure examples
+- [x] Baselines, test-set evaluation, threshold sweep, failure examples (`python -m partgraph.evaluate`)
 - [ ] Review queue, business functions, Streamlit dashboard
 
 ## Wednesday Dec 16: interview-ready

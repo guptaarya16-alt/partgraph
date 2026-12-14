@@ -212,3 +212,28 @@ Short records of the main design choices. Each one: problem, decision, alternati
 - **Evidence:** A test rejects a link, re-runs, accepts it, then re-runs twice; the link holds, marked "human", with the reviewer's note.
 - **Limitation:** If the founding record of a part changes (e.g. a new richer spec arrives), an accepted decision may point at a seed that no longer founds a part. In that case the record falls back to normal matching.
 - **Next step at scale:** Rebuild incrementally per blocking group, and keep decisions as an audit log with the reviewer's identity.
+
+---
+
+## D13. Evaluation: per-record grading, three methods, dev for tuning, test for measuring
+
+- **Problem:** Show how often the matcher is wrong, what kind of wrong, and how much human review it costs, without fooling ourselves.
+- **Decision:**
+  - **Grading:** each canonical part takes the true identity of its founding record, and every record is graded as one of: correct link, false merge (flagged when it hits a look-alike trap), correct new part, split, correct or missed unmatched, or review (counted as workload).
+  - **Metrics:** precision = correct auto-links / auto-links. Recall = correct auto-links / links that should exist (n−1 per true part).
+  - **Methods:** the exact normalized part-number baseline, the fuzzy-text baseline and the hybrid. All three are graded by the same code, from the same features and processing order.
+  - **Settings:** chosen on dev only. Test (different part numbers, different seed) is measured, and the threshold sweep is reported on both.
+  - **Reproducibility:** one command (`python -m partgraph.evaluate`) regenerates the data and evaluates in in-memory databases. Working databases and review decisions are never touched. Results are written to `evaluation/results/` and committed.
+- **Alternatives:**
+  - Pairwise precision/recall over all record pairs or a clustering metric (B-cubed): more standard in research, but harder to explain to a buyer.
+  - A single accuracy number: hides the false-merge vs. missed-link asymmetry.
+- **Evidence (test set, v3):**
+  - Hybrid: precision 97.0%, recall 83.3%, 4 false merges (all dropped-suffix look-alikes), 21 reviews.
+  - Exact part number: 93.3% / 89.1%, 10 false merges, all on traps.
+  - Fuzzy text: 57.5% / 32.0%.
+  - The grader has its own tests.
+- **Limitations:**
+  - The results are synthetic: the mess patterns are mine.
+  - Seeds-as-identity grading depends on processing order.
+  - Review is counted as workload, not graded, so a matcher could inflate precision by reviewing everything. That's why the review queue size is always reported next to precision.
+- **Next step at a real customer:** A few hundred records labeled by the customer's buyers and engineers become the test set and the pilot's acceptance criteria. Agree the precision target and the review budget up front.

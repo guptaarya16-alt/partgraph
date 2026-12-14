@@ -1,0 +1,1097 @@
+{
+  "dev": {
+    "records": 295,
+    "methods": [
+      {
+        "method": "exact part number (baseline)",
+        "correct_links": 126,
+        "false_merges": 12,
+        "false_merges_on_traps": 11,
+        "correct_new_parts": 138,
+        "splits": 8,
+        "review": 0,
+        "review_top_candidate_correct": 0,
+        "correct_unmatched": 11,
+        "missed_unmatched": 0,
+        "junk_founded_part": 0,
+        "links_that_should_exist": 142,
+        "auto_links": 138,
+        "precision": 0.913,
+        "recall": 0.8873
+      },
+      {
+        "method": "fuzzy text (baseline)",
+        "correct_links": 28,
+        "false_merges": 56,
+        "false_merges_on_traps": 4,
+        "correct_new_parts": 126,
+        "splits": 59,
+        "review": 0,
+        "review_top_candidate_correct": 0,
+        "correct_unmatched": 11,
+        "missed_unmatched": 15,
+        "junk_founded_part": 0,
+        "links_that_should_exist": 142,
+        "auto_links": 84,
+        "precision": 0.3333,
+        "recall": 0.1972
+      },
+      {
+        "method": "hybrid v3 (ours)",
+        "correct_links": 121,
+        "false_merges": 0,
+        "false_merges_on_traps": 0,
+        "correct_new_parts": 136,
+        "splits": 9,
+        "review": 18,
+        "review_top_candidate_correct": 9,
+        "correct_unmatched": 11,
+        "missed_unmatched": 0,
+        "junk_founded_part": 0,
+        "links_that_should_exist": 142,
+        "auto_links": 121,
+        "precision": 1.0,
+        "recall": 0.8521
+      }
+    ],
+    "sweep": [
+      {
+        "auto_link_threshold": 0.75,
+        "exact_part_number_for_auto_link": true,
+        "precision": 1.0,
+        "recall": 0.8521,
+        "auto_links": 121,
+        "false_merges": 0,
+        "false_merges_on_traps": 0,
+        "review": 18,
+        "splits": 9
+      },
+      {
+        "auto_link_threshold": 0.8,
+        "exact_part_number_for_auto_link": true,
+        "precision": 1.0,
+        "recall": 0.8521,
+        "auto_links": 121,
+        "false_merges": 0,
+        "false_merges_on_traps": 0,
+        "review": 18,
+        "splits": 9
+      },
+      {
+        "auto_link_threshold": 0.85,
+        "exact_part_number_for_auto_link": true,
+        "precision": 1.0,
+        "recall": 0.8521,
+        "auto_links": 121,
+        "false_merges": 0,
+        "false_merges_on_traps": 0,
+        "review": 18,
+        "splits": 9
+      },
+      {
+        "auto_link_threshold": 0.9,
+        "exact_part_number_for_auto_link": true,
+        "precision": 1.0,
+        "recall": 0.831,
+        "auto_links": 118,
+        "false_merges": 0,
+        "false_merges_on_traps": 0,
+        "review": 21,
+        "splits": 9
+      },
+      {
+        "auto_link_threshold": 0.95,
+        "exact_part_number_for_auto_link": true,
+        "precision": 1.0,
+        "recall": 0.7324,
+        "auto_links": 104,
+        "false_merges": 0,
+        "false_merges_on_traps": 0,
+        "review": 35,
+        "splits": 9
+      },
+      {
+        "auto_link_threshold": 0.85,
+        "exact_part_number_for_auto_link": false,
+        "precision": 0.9398,
+        "recall": 0.8803,
+        "auto_links": 133,
+        "false_merges": 8,
+        "false_merges_on_traps": 0,
+        "review": 6,
+        "splits": 9
+      }
+    ],
+    "failure_examples": {
+      "split": [
+        {
+          "record": "erp PO-40069",
+          "as_written": "BRK-250",
+          "true_part": "TP-L011",
+          "joined_part": "BRK-250",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Bracket 250 HD",
+                "score": 0.905,
+                "supporting": [
+                  "part number BRK-250 ~ BRK-250-HD (0.82)",
+                  "material aluminum 6061 = aluminum 6061",
+                  "width (mm) 320.0 = 320.0",
+                  "length (mm) 190.0 = 190.0",
+                  "hole count 2 = 2"
+                ],
+                "conflicting": [
+                  "part number variant BRK-250 vs BRK-250-HD"
+                ]
+              },
+              {
+                "part": "BRK-510",
+                "score": 0.582,
+                "supporting": [
+                  "part number BRK-250 ~ BRK-510 (0.86)",
+                  "hole count 2 = 2"
+                ],
+                "conflicting": [
+                  "material aluminum 6061 vs stainless 304",
+                  "thickness (mm) 1.5 vs 5.99",
+                  "width (mm) 320.0 vs 240.0",
+                  "length (mm) 190.0 vs 240.0"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40188",
+          "as_written": "PNL-169",
+          "true_part": "TP-L008",
+          "joined_part": "PNL-169",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Panel 169 HD",
+                "score": 0.878,
+                "supporting": [
+                  "part number PNL-169 ~ PNL-169-HD (0.82)",
+                  "material aluminum 6061 = aluminum 6061",
+                  "thickness (mm) 3.5 = 3.5",
+                  "width (mm) 110.0 = 110.01",
+                  "length (mm) 70.0 = 70.0",
+                  "hole count 4 = 4"
+                ],
+                "conflicting": [
+                  "part number variant PNL-169 vs PNL-169-HD"
+                ]
+              },
+              {
+                "part": "PNL-136",
+                "score": 0.502,
+                "supporting": [
+                  "part number PNL-169 ~ PNL-136 (0.86)"
+                ],
+                "conflicting": [
+                  "material aluminum 6061 vs stainless 304",
+                  "thickness (mm) 3.5 vs 3.0",
+                  "width (mm) 110.0 vs 370.0",
+                  "length (mm) 70.0 vs 470.0",
+                  "hole count 4 vs 2"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40074",
+          "as_written": "BRK0142",
+          "true_part": "TP-L004",
+          "joined_part": "BRK-142",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Bracket 142 HD",
+                "score": 0.875,
+                "supporting": [
+                  "part number BRK-142 ~ BRK-142-HD (0.82)",
+                  "material stainless 304 = stainless 304",
+                  "thickness (mm) 4.0 = 3.99",
+                  "width (mm) 330.0 = 330.0",
+                  "length (mm) 370.0 = 370.0"
+                ],
+                "conflicting": [
+                  "part number variant BRK-142 vs BRK-142-HD"
+                ]
+              },
+              {
+                "part": "BRK-142",
+                "score": 0.862,
+                "supporting": [
+                  "part number 'BRK0142' -> BRK-142 (exact)",
+                  "material stainless 304 = stainless 304",
+                  "width (mm) 330.0 = 330.0",
+                  "length (mm) 370.0 = 370.0"
+                ],
+                "conflicting": [
+                  "thickness (mm) 4.0 vs 3.0"
+                ]
+              },
+              {
+                "part": "Bracket 42",
+                "score": 0.519,
+                "supporting": [
+                  "part number BRK-142 ~ BRK-42 (0.92)"
+                ],
+                "conflicting": [
+                  "material stainless 304 vs steel S275",
+                  "thickness (mm) 4.0 vs 3.0",
+                  "width (mm) 330.0 vs 60.0",
+                  "length (mm) 370.0 vs 119.99"
+                ]
+              },
+              {
+                "part": "BRK-914",
+                "score": 0.496,
+                "supporting": [
+                  "part number BRK-142 ~ BRK-914 (0.86)"
+                ],
+                "conflicting": [
+                  "material stainless 304 vs steel S275",
+                  "thickness (mm) 4.0 vs 3.0",
+                  "width (mm) 330.0 vs 240.0",
+                  "length (mm) 370.0 vs 430.0"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40196",
+          "as_written": "BRK-904",
+          "true_part": "TP-L000",
+          "joined_part": "BRK-904",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Bracket 904 HD",
+                "score": 0.867,
+                "supporting": [
+                  "part number BRK-904 ~ BRK-904-HD (0.82)",
+                  "material aluminum 6061 = aluminum 6061",
+                  "thickness (mm) 4.0 = 4.0",
+                  "width (mm) 200.0 = 200.0",
+                  "length (mm) 290.0 = 290.0"
+                ],
+                "conflicting": [
+                  "part number variant BRK-904 vs BRK-904-HD"
+                ]
+              },
+              {
+                "part": "BRK-904",
+                "score": 0.84,
+                "supporting": [
+                  "part number 'BRK-904' -> BRK-904 (exact)",
+                  "material aluminum 6061 = aluminum 6061",
+                  "length (mm) 290.0 = 290.0"
+                ],
+                "conflicting": [
+                  "thickness (mm) 4.0 vs 3.0"
+                ]
+              },
+              {
+                "part": "BRK-914",
+                "score": 0.501,
+                "supporting": [
+                  "part number BRK-904 ~ BRK-914 (0.86)"
+                ],
+                "conflicting": [
+                  "material aluminum 6061 vs steel S275",
+                  "thickness (mm) 4.0 vs 3.0",
+                  "width (mm) 200.0 vs 240.0",
+                  "length (mm) 290.0 vs 430.0"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40110",
+          "as_written": "bsh975",
+          "true_part": "TP-L014",
+          "joined_part": "BSH-975",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Bushing 975 HD",
+                "score": 0.888,
+                "supporting": [
+                  "part number BSH-975 ~ BSH-975-HD (0.82)",
+                  "material brass (grade unknown) = brass (grade unknown)",
+                  "length (mm) 45.0 = 45.0",
+                  "outer diameter (mm) 25.0 = 24.99"
+                ],
+                "conflicting": [
+                  "part number variant BSH-975 vs BSH-975-HD"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40111",
+          "as_written": "PNL-823",
+          "true_part": "TP-L007",
+          "joined_part": "PNL-823",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Panel 823 HD",
+                "score": 0.895,
+                "supporting": [
+                  "part number PNL-823 ~ PNL-823-HD (0.82)",
+                  "material steel S275 = steel S275",
+                  "thickness (mm) 5.0 = 5.0",
+                  "hole count 6 = 6"
+                ],
+                "conflicting": [
+                  "part number variant PNL-823 vs PNL-823-HD"
+                ]
+              },
+              {
+                "part": "PNL-823",
+                "score": 0.775,
+                "supporting": [
+                  "part number 'PNL-823' -> PNL-823 (exact)",
+                  "hole count 6 = 6"
+                ],
+                "conflicting": [
+                  "thickness (mm) 5.0 vs 4.0"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40133",
+          "as_written": "BSH-0203",
+          "true_part": "TP-L003",
+          "joined_part": "BSH-203",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Bushing 203 HD",
+                "score": 0.895,
+                "supporting": [
+                  "part number BSH-203 ~ BSH-203-HD (0.82)",
+                  "material brass (grade unknown) = brass (grade unknown)",
+                  "outer diameter (mm) 24.99 = 25.0"
+                ],
+                "conflicting": [
+                  "part number variant BSH-203 vs BSH-203-HD"
+                ]
+              },
+              {
+                "part": "BSH-203",
+                "score": 0.774,
+                "supporting": [
+                  "part number 'BSH-0203' -> BSH-203 (exact)",
+                  "outer diameter (mm) 24.99 = 25.0"
+                ],
+                "conflicting": [
+                  "material brass (grade unknown) vs bronze (grade unknown)"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40156",
+          "as_written": "BSH-0892",
+          "true_part": "TP-L012",
+          "joined_part": "BSH-892",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Bushing 892 HD",
+                "score": 0.872,
+                "supporting": [
+                  "part number BSH-892 ~ BSH-892-HD (0.82)",
+                  "material bronze (grade unknown) = bronze (grade unknown)",
+                  "outer diameter (mm) 12.0 = 12.0"
+                ],
+                "conflicting": [
+                  "part number variant BSH-892 vs BSH-892-HD"
+                ]
+              },
+              {
+                "part": "BSH-892",
+                "score": 0.799,
+                "supporting": [
+                  "part number 'BSH-0892' -> BSH-892 (exact)",
+                  "outer diameter (mm) 12.0 = 12.0"
+                ],
+                "conflicting": [
+                  "material bronze (grade unknown) vs nylon (grade unknown)"
+                ]
+              },
+              {
+                "part": "BSH-292",
+                "score": 0.512,
+                "supporting": [
+                  "part number BSH-892 ~ BSH-292 (0.86)"
+                ],
+                "conflicting": [
+                  "material bronze (grade unknown) vs nylon (grade unknown)",
+                  "outer diameter (mm) 12.0 vs 16.0"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40167",
+          "as_written": "FST-0509-B",
+          "true_part": "TP-L001",
+          "joined_part": "FST-509",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Bolt 509 HD",
+                "score": 0.89,
+                "supporting": [
+                  "part number FST-509 ~ FST-509-HD (0.82)",
+                  "revision B = B",
+                  "material steel 8.8 = steel 8.8",
+                  "length (mm) 19.99 = 20.0"
+                ],
+                "conflicting": [
+                  "part number variant FST-509 vs FST-509-HD"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "test": {
+    "records": 312,
+    "methods": [
+      {
+        "method": "exact part number (baseline)",
+        "correct_links": 139,
+        "false_merges": 10,
+        "false_merges_on_traps": 10,
+        "correct_new_parts": 143,
+        "splits": 9,
+        "review": 0,
+        "review_top_candidate_correct": 0,
+        "correct_unmatched": 11,
+        "missed_unmatched": 0,
+        "junk_founded_part": 0,
+        "links_that_should_exist": 156,
+        "auto_links": 149,
+        "precision": 0.9329,
+        "recall": 0.891
+      },
+      {
+        "method": "fuzzy text (baseline)",
+        "correct_links": 50,
+        "false_merges": 37,
+        "false_merges_on_traps": 7,
+        "correct_new_parts": 135,
+        "splits": 68,
+        "review": 0,
+        "review_top_candidate_correct": 0,
+        "correct_unmatched": 11,
+        "missed_unmatched": 11,
+        "junk_founded_part": 0,
+        "links_that_should_exist": 156,
+        "auto_links": 87,
+        "precision": 0.5747,
+        "recall": 0.3205
+      },
+      {
+        "method": "hybrid v3 (ours)",
+        "correct_links": 130,
+        "false_merges": 4,
+        "false_merges_on_traps": 4,
+        "correct_new_parts": 138,
+        "splits": 8,
+        "review": 21,
+        "review_top_candidate_correct": 8,
+        "correct_unmatched": 11,
+        "missed_unmatched": 0,
+        "junk_founded_part": 0,
+        "links_that_should_exist": 156,
+        "auto_links": 134,
+        "precision": 0.9701,
+        "recall": 0.8333
+      }
+    ],
+    "sweep": [
+      {
+        "auto_link_threshold": 0.75,
+        "exact_part_number_for_auto_link": true,
+        "precision": 0.9701,
+        "recall": 0.8333,
+        "auto_links": 134,
+        "false_merges": 4,
+        "false_merges_on_traps": 4,
+        "review": 21,
+        "splits": 8
+      },
+      {
+        "auto_link_threshold": 0.8,
+        "exact_part_number_for_auto_link": true,
+        "precision": 0.9701,
+        "recall": 0.8333,
+        "auto_links": 134,
+        "false_merges": 4,
+        "false_merges_on_traps": 4,
+        "review": 21,
+        "splits": 8
+      },
+      {
+        "auto_link_threshold": 0.85,
+        "exact_part_number_for_auto_link": true,
+        "precision": 0.9701,
+        "recall": 0.8333,
+        "auto_links": 134,
+        "false_merges": 4,
+        "false_merges_on_traps": 4,
+        "review": 21,
+        "splits": 8
+      },
+      {
+        "auto_link_threshold": 0.9,
+        "exact_part_number_for_auto_link": true,
+        "precision": 0.9699,
+        "recall": 0.8269,
+        "auto_links": 133,
+        "false_merges": 4,
+        "false_merges_on_traps": 4,
+        "review": 22,
+        "splits": 8
+      },
+      {
+        "auto_link_threshold": 0.95,
+        "exact_part_number_for_auto_link": true,
+        "precision": 0.9677,
+        "recall": 0.7692,
+        "auto_links": 124,
+        "false_merges": 4,
+        "false_merges_on_traps": 4,
+        "review": 31,
+        "splits": 8
+      },
+      {
+        "auto_link_threshold": 0.85,
+        "exact_part_number_for_auto_link": false,
+        "precision": 0.906,
+        "recall": 0.8654,
+        "auto_links": 149,
+        "false_merges": 14,
+        "false_merges_on_traps": 4,
+        "review": 6,
+        "splits": 8
+      }
+    ],
+    "failure_examples": {
+      "split": [
+        {
+          "record": "erp PO-40083",
+          "as_written": "hsg5040",
+          "true_part": "TP-L007",
+          "joined_part": "HSG-5040",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "HSG-5040",
+                "score": 0.898,
+                "supporting": [
+                  "part number 'hsg5040' -> HSG-5040 (exact)",
+                  "material plastic ABS = plastic ABS",
+                  "width (mm) 110.0 = 110.0",
+                  "length (mm) 100.0 = 100.0"
+                ],
+                "conflicting": [
+                  "thickness (mm) 6.0 vs 4.0"
+                ]
+              },
+              {
+                "part": "Housing 5040 HD",
+                "score": 0.895,
+                "supporting": [
+                  "part number HSG-5040 ~ HSG-5040-HD (0.84)",
+                  "material plastic ABS = plastic ABS",
+                  "thickness (mm) 6.0 = 5.99",
+                  "width (mm) 110.0 = 110.01",
+                  "length (mm) 100.0 = 100.0"
+                ],
+                "conflicting": [
+                  "part number variant HSG-5040 vs HSG-5040-HD"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40146",
+          "as_written": "hsg5176",
+          "true_part": "TP-L005",
+          "joined_part": "HSG-5176",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Housing 5176 HD",
+                "score": 0.902,
+                "supporting": [
+                  "part number HSG-5176 ~ HSG-5176-HD (0.84)",
+                  "material plastic ABS = plastic ABS",
+                  "thickness (mm) 3.0 = 3.0",
+                  "width (mm) 250.0 = 250.0",
+                  "length (mm) 370.0 = 370.0"
+                ],
+                "conflicting": [
+                  "part number variant HSG-5176 vs HSG-5176-HD"
+                ]
+              },
+              {
+                "part": "HSG-5176",
+                "score": 0.884,
+                "supporting": [
+                  "part number 'hsg5176' -> HSG-5176 (exact)",
+                  "thickness (mm) 3.0 = 3.0",
+                  "width (mm) 250.0 = 250.0",
+                  "length (mm) 370.0 = 370.0"
+                ],
+                "conflicting": [
+                  "material plastic ABS vs aluminum 6061"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40125",
+          "as_written": "SHF-5522",
+          "true_part": "TP-L012",
+          "joined_part": "SHF-5522",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Shaft 5522 HD",
+                "score": 0.876,
+                "supporting": [
+                  "part number SHF-5522 ~ SHF-5522-HD (0.84)",
+                  "material stainless 304 = stainless 304",
+                  "length (mm) 150.0 = 150.0",
+                  "outer diameter (mm) 12.0 = 12.0"
+                ],
+                "conflicting": [
+                  "part number variant SHF-5522 vs SHF-5522-HD"
+                ]
+              },
+              {
+                "part": "SHF-5522",
+                "score": 0.851,
+                "supporting": [
+                  "part number 'SHF-5522' -> SHF-5522 (exact)",
+                  "length (mm) 150.0 = 150.0",
+                  "outer diameter (mm) 12.0 = 12.0"
+                ],
+                "conflicting": [
+                  "material stainless 304 vs steel 4140"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40126",
+          "as_written": "BSH5801",
+          "true_part": "TP-L003",
+          "joined_part": "BSH-5801",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Bushing 5801 HD",
+                "score": 0.896,
+                "supporting": [
+                  "part number BSH-5801 ~ BSH-5801-HD (0.84)",
+                  "material bronze (grade unknown) = bronze (grade unknown)",
+                  "length (mm) 20.0 = 20.0",
+                  "outer diameter (mm) 16.0 = 16.0"
+                ],
+                "conflicting": [
+                  "part number variant BSH-5801 vs BSH-5801-HD"
+                ]
+              },
+              {
+                "part": "BSH-5807",
+                "score": 0.494,
+                "supporting": [
+                  "part number BSH-5801 ~ BSH-5807 (0.88)"
+                ],
+                "conflicting": [
+                  "material bronze (grade unknown) vs nylon (grade unknown)",
+                  "length (mm) 20.0 vs 35.0",
+                  "outer diameter (mm) 16.0 vs 19.99"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40132",
+          "as_written": "PNL-5855",
+          "true_part": "TP-L008",
+          "joined_part": "PNL-5855",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Panel 5855 HD",
+                "score": 0.89,
+                "supporting": [
+                  "part number PNL-5855 ~ PNL-5855-HD (0.84)",
+                  "thickness (mm) 5.0 = 5.0",
+                  "width (mm) 270.0 = 270.0",
+                  "length (mm) 160.0 = 160.0"
+                ],
+                "conflicting": [
+                  "part number variant PNL-5855 vs PNL-5855-HD"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40038",
+          "as_written": "FST-5229",
+          "true_part": "TP-L002",
+          "joined_part": "FST-5229",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Bolt 5229 HD",
+                "score": 0.892,
+                "supporting": [
+                  "part number FST-5229 ~ FST-5229-HD (0.84)",
+                  "material steel 8.8 = steel 8.8",
+                  "outer diameter (mm) 8.0 = 8.0"
+                ],
+                "conflicting": [
+                  "part number variant FST-5229 vs FST-5229-HD"
+                ]
+              },
+              {
+                "part": "FST-5229",
+                "score": 0.79,
+                "supporting": [
+                  "part number 'FST-5229' -> FST-5229 (exact)",
+                  "outer diameter (mm) 8.0 = 8.0"
+                ],
+                "conflicting": [
+                  "material steel 8.8 vs stainless 304"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40105",
+          "as_written": "SHF-5358",
+          "true_part": "TP-L010",
+          "joined_part": "SHF-5358",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Shaft 5358 HD",
+                "score": 0.904,
+                "supporting": [
+                  "part number SHF-5358 ~ SHF-5358-HD (0.84)",
+                  "material stainless 304 = stainless 304"
+                ],
+                "conflicting": [
+                  "part number variant SHF-5358 vs SHF-5358-HD"
+                ]
+              },
+              {
+                "part": "SHF-5315",
+                "score": 0.715,
+                "supporting": [
+                  "part number SHF-5358 ~ SHF-5315 (0.88)",
+                  "material stainless 304 = stainless 304"
+                ],
+                "conflicting": [
+                  "length (mm) 775.0 vs 425.0"
+                ]
+              },
+              {
+                "part": "SHF-5378",
+                "score": 0.502,
+                "supporting": [
+                  "part number SHF-5358 ~ SHF-5378 (0.88)"
+                ],
+                "conflicting": [
+                  "material stainless 304 vs steel 4140",
+                  "length (mm) 775.0 vs 500.0"
+                ]
+              },
+              {
+                "part": "SHF-5398",
+                "score": 0.487,
+                "supporting": [
+                  "part number SHF-5358 ~ SHF-5398 (0.88)"
+                ],
+                "conflicting": [
+                  "material stainless 304 vs steel 4140",
+                  "length (mm) 775.0 vs 600.0"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40110",
+          "as_written": "BSH-5126-B",
+          "true_part": "TP-L006",
+          "joined_part": "BSH-5126",
+          "joined_part_true": null,
+          "score": 1.0,
+          "reason": "no existing part matched; similar parts conflict on specs",
+          "evidence": {
+            "kept_separate_from": [
+              {
+                "part": "Bushing 5126 HD",
+                "score": 0.913,
+                "supporting": [
+                  "part number BSH-5126 ~ BSH-5126-HD (0.84)",
+                  "revision B = B",
+                  "material brass (grade unknown) = brass (grade unknown)",
+                  "outer diameter (mm) 32.0 = 32.0"
+                ],
+                "conflicting": [
+                  "part number variant BSH-5126 vs BSH-5126-HD"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "false_merge_on_trap": [
+        {
+          "record": "erp PO-40123",
+          "as_written": "hsg5176",
+          "true_part": "TP-L005",
+          "joined_part": "HSG-5176",
+          "joined_part_true": "TP-R070",
+          "score": 0.985,
+          "reason": "score above auto-link threshold, no spec conflicts",
+          "evidence": {
+            "candidates": [
+              {
+                "part": "HSG-5176",
+                "score": 0.985,
+                "supporting": [
+                  "part number 'hsg5176' -> HSG-5176 (exact)",
+                  "thickness (mm) 3.0 = 3.0",
+                  "width (mm) 250.0 = 250.0",
+                  "length (mm) 370.0 = 370.0",
+                  "hole count 8 = 8"
+                ],
+                "conflicting": []
+              },
+              {
+                "part": "Housing 5176 HD",
+                "score": 0.854,
+                "supporting": [
+                  "part number HSG-5176 ~ HSG-5176-HD (0.84)",
+                  "thickness (mm) 3.0 = 3.0",
+                  "width (mm) 250.0 = 250.0",
+                  "length (mm) 370.0 = 370.0",
+                  "hole count 8 = 8"
+                ],
+                "conflicting": [
+                  "part number variant HSG-5176 vs HSG-5176-HD"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40026",
+          "as_written": "PNL5792",
+          "true_part": "TP-L009",
+          "joined_part": "PNL-5792",
+          "joined_part_true": "TP-R020",
+          "score": 0.97,
+          "reason": "score above auto-link threshold, no spec conflicts",
+          "evidence": {
+            "candidates": [
+              {
+                "part": "PNL-5792",
+                "score": 0.97,
+                "supporting": [
+                  "part number 'PNL5792' -> PNL-5792 (exact)",
+                  "material stainless 304 = stainless 304",
+                  "width (mm) 260.0 = 260.0",
+                  "length (mm) 390.0 = 390.0"
+                ],
+                "conflicting": []
+              },
+              {
+                "part": "Panel 5792 HD",
+                "score": 0.863,
+                "supporting": [
+                  "part number PNL-5792 ~ PNL-5792-HD (0.84)",
+                  "material stainless 304 = stainless 304",
+                  "width (mm) 260.0 = 260.0",
+                  "length (mm) 390.0 = 390.0"
+                ],
+                "conflicting": [
+                  "part number variant PNL-5792 vs PNL-5792-HD"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40242",
+          "as_written": "FST-5421",
+          "true_part": "TP-L000",
+          "joined_part": "FST-5421",
+          "joined_part_true": "TP-R062",
+          "score": 0.956,
+          "reason": "score above auto-link threshold, no spec conflicts",
+          "evidence": {
+            "candidates": [
+              {
+                "part": "FST-5421",
+                "score": 0.956,
+                "supporting": [
+                  "part number 'FST-5421' -> FST-5421 (exact)",
+                  "length (mm) 60.0 = 60.0"
+                ],
+                "conflicting": []
+              },
+              {
+                "part": "Bolt 5421 HD",
+                "score": 0.911,
+                "supporting": [
+                  "part number FST-5421 ~ FST-5421-HD (0.84)",
+                  "length (mm) 60.0 = 59.99"
+                ],
+                "conflicting": [
+                  "part number variant FST-5421 vs FST-5421-HD"
+                ]
+              },
+              {
+                "part": "FST-5261",
+                "score": 0.519,
+                "supporting": [
+                  "part number FST-5421 ~ FST-5261 (0.88)"
+                ],
+                "conflicting": [
+                  "length (mm) 60.0 vs 20.0"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "record": "erp PO-40139",
+          "as_written": "SHF-5041",
+          "true_part": "TP-L013",
+          "joined_part": "SHF-5041",
+          "joined_part_true": "TP-R088",
+          "score": 0.97,
+          "reason": "score above auto-link threshold, no spec conflicts",
+          "evidence": {
+            "candidates": [
+              {
+                "part": "SHF-5041",
+                "score": 0.97,
+                "supporting": [
+                  "part number 'SHF-5041' -> SHF-5041 (exact)"
+                ],
+                "conflicting": []
+              },
+              {
+                "part": "Shaft 5041 HD",
+                "score": 0.841,
+                "supporting": [
+                  "part number SHF-5041 ~ SHF-5041-HD (0.84)"
+                ],
+                "conflicting": [
+                  "part number variant SHF-5041 vs SHF-5041-HD"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "config": {
+    "version": "v3",
+    "weight_id": 0.45,
+    "weight_attributes": 0.35,
+    "weight_text": 0.1,
+    "weight_lot": 0.3,
+    "auto_link_threshold": 0.85,
+    "review_threshold": 0.6,
+    "close_call_margin": 0.05,
+    "auto_link_requires_exact_part_number": true,
+    "size_tolerance_mm": 0.1,
+    "key_similarity_for_blocking": 80
+  }
+}

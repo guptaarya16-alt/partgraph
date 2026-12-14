@@ -84,6 +84,11 @@ def route(record: RecordFeatures, comparisons: list[Comparison], config: MatchCo
     evidence = {"candidates": [c.as_evidence() for c in comparisons[:3]]}
     best = allowed[0] if allowed else None
 
+    if (best and best.score >= config.auto_link_threshold and best.different_part_number
+            and config.auto_link_requires_exact_part_number):
+        return Outcome(record, "review", best.part, best.score, evidence=evidence,
+                       reason=f"strong match but different part number ({record.part_key} vs "
+                              f"{best.part.part_key}): typo or different part?")
     if best and best.score >= config.auto_link_threshold:
         runner_up = allowed[1] if len(allowed) > 1 else None
         if runner_up and best.score - runner_up.score < config.close_call_margin:
@@ -112,14 +117,24 @@ def route(record: RecordFeatures, comparisons: list[Comparison], config: MatchCo
     return Outcome(record, "unmatched", score=best_score, evidence=evidence, reason=reason)
 
 
-def resolve(conn: sqlite3.Connection, config: MatchConfig = DEFAULT_CONFIG) -> dict[str, int]:
-    records = sorted(all_features(conn), key=lambda r: (SOURCE_ORDER[r.source_type],
-                                                        -r.known_attribute_count(), r.raw_id))
-    accepted, rejected = load_decisions(conn)
+def processing_order(records: list[RecordFeatures]) -> list[RecordFeatures]:
+    """Specs, then purchase orders, then quality reports; richer records first within each."""
+    return sorted(records, key=lambda r: (SOURCE_ORDER[r.source_type],
+                                          -r.known_attribute_count(), r.raw_id))
+
+
+def run_matching(records: list[RecordFeatures], config: MatchConfig = DEFAULT_CONFIG,
+                 accepted: dict | None = None, rejected: set | None = None
+                 ) -> tuple[list[PartProfile], list[Outcome]]:
+    """The matcher itself, in memory. Returns the parts and one outcome per record.
+
+    Separate from saving, so the evaluator can run it at many settings without touching the database.
+    """
+    accepted, rejected = accepted or {}, rejected or set()
     index = PartIndex(config)
     outcomes: list[Outcome] = []
 
-    for record in records:
+    for record in processing_order(records):
         # 1. A person already decided: that wins.
         if record.raw_id in accepted:
             seed_id, note = accepted[record.raw_id]
@@ -148,8 +163,15 @@ def resolve(conn: sqlite3.Connection, config: MatchConfig = DEFAULT_CONFIG) -> d
             index.add_part(outcome.part)
         outcomes.append(outcome)
 
-    save(conn, index.parts, outcomes, config)
-    counts = {"parts": len(index.parts)}
+    return index.parts, outcomes
+
+
+def resolve(conn: sqlite3.Connection, config: MatchConfig = DEFAULT_CONFIG) -> dict[str, int]:
+    """Run the matcher on everything in the database and save the result (with human decisions)."""
+    accepted, rejected = load_decisions(conn)
+    parts, outcomes = run_matching(all_features(conn), config, accepted, rejected)
+    save(conn, parts, outcomes, config)
+    counts = {"parts": len(parts)}
     for kind in ("new_part", "linked", "review", "unmatched"):
         counts[kind] = sum(1 for o in outcomes if o.kind == kind)
     return counts
