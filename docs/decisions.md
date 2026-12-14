@@ -118,3 +118,27 @@ Short records of the main design choices. Each one: problem, decision, alternati
 - **Next step at a real customer:**
   - Pull incrementally from the ERP's API or change log (e.g. SAP OData or IDocs) instead of full exports, and detect deletions.
   - Keep raw files in object storage with retention rules, and store pointers in the database.
+
+---
+
+## D9. Deterministic spec extraction with strict validation
+
+- **Problem:** Spec sheets carry the engineering facts (material, thickness, holes) that decide "same vs. similar". A wrong value here causes a wrong merge later, and nobody would notice.
+- **Decision:** A rule-based parser reads known "Label: value" lines from the title block (pypdf for text), then validates them with a strict Pydantic model.
+  - Lengths must carry a unit and are converted to mm. A bare number is rejected, never assumed to be mm.
+  - Values must be positive and within plausible limits.
+  - Each value stores the exact source line as evidence.
+  - Bad or ambiguous values (e.g. two different thicknesses on one sheet) are dropped and listed in `errors`; the record is flagged, not discarded.
+  - A file whose hash changed since ingest is refused.
+  - Re-running extraction updates rows in place.
+- **Untrusted text:** The model uses `extra="forbid"`, so a document can't introduce fields such as "approved substitute". Free text like notes is stored verbatim and never interpreted. A test covers an injected instruction.
+- **Alternative:** LLM extraction. It handles messy layouts better, but it can invent plausible values, varies between runs, costs money per document, and can be steered by text inside the document.
+- **Trade-off:** The parser only works on a known layout. A new supplier template means a new mapping.
+- **Evidence:** All 8 fixture specs are valid. "0.118 in" reads as 3.0 mm with its evidence line. The injected note is stored as text with no effect. Tests cover unitless, oversize, duplicate and tampered cases.
+- **Limitations:**
+  - Missing ≠ invalid: a sheet with no width is still valid.
+  - Values are rounded to 0.01 mm, so matching must compare with a tolerance (1.575 in gives 40.0 mm because of float rounding).
+  - No OCR for scanned drawings.
+- **Next step at a real customer:**
+  - Use an LLM (or OCR plus an LLM) only for unfamiliar layouts, with output forced through this same Pydantic model.
+  - Flagged records and low-confidence fields go to human review; the document is never allowed to decide.

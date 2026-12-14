@@ -5,7 +5,7 @@
 - [x] Database: SQLite schema + db.py (decision D2)
 - [x] Small fixture + ground truth (Bracket 42 story, 5 mm trap, leakage tests)
 - [x] Ingest with provenance (idempotent, versioned, per-file transactions)
-- [ ] Extract spec PDFs -> Pydantic
+- [x] Extract spec PDFs -> Pydantic (units, evidence, flagged errors, untrusted text)
 - [ ] Match -> Bracket 42 answered end to end
 
 ## Tuesday Dec 15: credibility

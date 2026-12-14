@@ -31,7 +31,9 @@ CREATE TABLE IF NOT EXISTS supplier_aliases (
 CREATE TABLE IF NOT EXISTS extracted_specs (
     spec_id           INTEGER PRIMARY KEY,
     raw_id            INTEGER NOT NULL UNIQUE REFERENCES raw_records (raw_id),
-    part_ref          TEXT,               -- part identifier as printed on the document
+    doc_id            TEXT,               -- document number printed on the sheet
+    part_name         TEXT,               -- e.g. 'Bracket 42'
+    part_ref          TEXT,               -- drawing / part number as printed on the document
     revision          TEXT,
     category          TEXT,
     material          TEXT,
@@ -42,7 +44,8 @@ CREATE TABLE IF NOT EXISTS extracted_specs (
     hole_count        INTEGER,
     hole_diameter_mm  REAL,
     hole_spacing_mm   REAL,
-    evidence          TEXT,               -- JSON: which field/page each value came from
+    notes             TEXT,               -- free text from the document: stored as data, never obeyed
+    evidence          TEXT,               -- JSON: the exact source line behind each value
     errors            TEXT,               -- JSON list of validation problems
     is_valid          INTEGER NOT NULL CHECK (is_valid IN (0, 1))
 );
