@@ -96,3 +96,25 @@ Short records of the main design choices. Each one: problem, decision, alternati
 - **Alternative:** A flexible attribute table (one row per attribute, per part).
 - **Trade-off:** Fixed columns are easier to read, query and explain. A flexible table only pays off with dozens of part families.
 - **Next step at a real customer:** Map onto their PLM's classification scheme (e.g. category-specific attribute templates).
+
+---
+
+## D8. Ingest: exact raw copies, versioned, all-or-nothing per file
+
+- **Problem:** Every number must trace back to a source file and row. Customers re-send exports often, and a re-send must not double-count purchases.
+- **Decision:**
+  - Each CSV row is stored as JSON exactly as read, with its source file, record ID (PO or report number), SHA-256 content hash and load time. JSON keys are sorted so identical content always gets the same hash.
+  - Exact repeats are skipped by the database's UNIQUE rule. A row whose content changed is stored as a new version, and downstream steps read the latest version (`latest_raw_records`), so history is kept.
+  - Each file loads in one transaction. A file missing required columns is rejected before anything is written.
+  - Spec PDFs are registered by path and byte hash; the file stays where it is. Extraction re-checks the hash.
+  - One database file per dataset (`data/fixture.db`, `data/dev.db`, `data/test.db`), so tuning and test data never mix.
+- **Alternative:** Clean and normalize during load (ETL instead of ELT). Rejected: if the cleaning has a bug, the original is gone.
+- **Trade-off:** Raw values are untyped text until extraction, so every later step must go through validation. That's deliberate.
+- **Evidence:** Loading the fixture twice gives 57 records both times. Tests cover reloads, a changed row (new version, old kept), a missing column (nothing written) and PDF fingerprints.
+- **Limitations:**
+  - A row *deleted* from a re-sent file is not detected; it stays "current".
+  - A blank record ID falls back to the line number, which is only stable if row order is.
+  - Large files are read into memory.
+- **Next step at a real customer:**
+  - Pull incrementally from the ERP's API or change log (e.g. SAP OData or IDocs) instead of full exports, and detect deletions.
+  - Keep raw files in object storage with retention rules, and store pointers in the database.

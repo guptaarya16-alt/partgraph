@@ -9,12 +9,14 @@ import sqlite3
 from pathlib import Path
 
 SCHEMA_PATH = Path(__file__).parent / "schema.sql"
-DEFAULT_DB_PATH = "data/partgraph.db"
 
 
-def get_db_path() -> Path:
-    """Database file location: PARTGRAPH_DB if set, otherwise data/partgraph.db."""
-    return Path(os.environ.get("PARTGRAPH_DB", DEFAULT_DB_PATH))
+def get_db_path(dataset: str = "fixture") -> Path:
+    """One database file per dataset (data/fixture.db, data/dev.db, ...), so sets never mix.
+
+    PARTGRAPH_DB overrides the location.
+    """
+    return Path(os.environ.get("PARTGRAPH_DB", f"data/{dataset}.db"))
 
 
 def connect(db_path: Path | str | None = None) -> sqlite3.Connection:

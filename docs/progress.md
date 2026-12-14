@@ -4,7 +4,7 @@
 - [x] Toolchain: uv + Python 3.12, git repo, .gitignore (CLAUDE.md excluded)
 - [x] Database: SQLite schema + db.py (decision D2)
 - [x] Small fixture + ground truth (Bracket 42 story, 5 mm trap, leakage tests)
-- [ ] Ingest with provenance (idempotent)
+- [x] Ingest with provenance (idempotent, versioned, per-file transactions)
 - [ ] Extract spec PDFs -> Pydantic
 - [ ] Match -> Bracket 42 answered end to end
 
