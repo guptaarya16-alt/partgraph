@@ -1,0 +1,73 @@
+# Decision records
+
+Short records of the main design choices. Each one: problem, decision, alternative, trade-off, evidence, limitation, next step.
+
+---
+
+## D1. Reproducible toolchain (uv + pinned Python)
+
+- **Problem:** The prototype must run from a fresh clone on another machine. The system Python on the dev machine is 3.9, which is too old.
+- **Decision:** uv manages the Python version (3.12, pinned in `.python-version`) and the dependencies (locked in `uv.lock`).
+- **Alternative:** pyenv + pip + `requirements.txt`.
+- **Trade-off:** One extra tool to install, in exchange for exact, repeatable environments from a single command.
+- **Evidence:** `uv run python --version` gives 3.12.16 on the dev machine.
+- **Limitation:** A customer environment may block public package downloads.
+- **Next step at a real customer:** Build a container image in CI from the lockfile, pulling from the customer's approved package mirror.
+
+---
+
+## D2. SQLite for the prototype, Postgres for a pilot
+
+- **Problem:** We need to store raw records with provenance, links between them, and review decisions with an audit trail. The data is relational: parts, suppliers, purchase orders and incidents joined by IDs.
+- **Decision:** SQLite through Python's built-in `sqlite3` module, written in plain standard SQL. All database access goes through one module (`partgraph/db.py`).
+- **Alternatives considered:**
+  - *Postgres in Docker:* closer to production, but it adds Docker as a setup and demo-day failure point, and the prototype doesn't need its strengths.
+  - *Graph database:* the relationships are a few well-defined joins, not deep multi-hop traversals, so it would be extra infrastructure for no real gain.
+  - *Separate vector database:* not needed at this size, and matching relies on structured attributes rather than embeddings.
+- **Trade-off:** We give up many writers at once, strict typing, access control and pgvector. In return the setup is zero-install and the whole database is a single file.
+- **Why that's acceptable here:**
+  - The demo has one user, a few thousand rows and one pipeline run at a time.
+  - Pydantic validates data before it is stored, which makes up for SQLite's loose column types.
+- **Limitation:** Not suitable for several reviewers working at once, ERP-scale data volumes, or role-based access.
+- **Next step (switch to Postgres when any of these hold):**
+  - several concurrent users,
+  - millions of rows,
+  - access control or audit requirements,
+  - embedding search through pgvector.
+- **Cost of switching:** roughly a day, because database access is isolated in `db.py`.
+
+---
+
+## D3. One raw-records table instead of three
+
+- **Problem:** We need to keep an exact copy of every ingested record (ERP row, quality report, spec document) with where it came from, and re-ingesting must not create duplicates.
+- **Decision:** One `raw_records` table with a `source_type` column (`erp`, `quality`, `spec`).
+  - Each row holds the payload as JSON plus its source file, row reference, content hash and load time.
+  - A uniqueness rule on (source_type, source_file, source_ref, content_hash) makes re-ingest idempotent.
+  - If a source row's content changes, its hash changes and both versions are kept, which gives an audit history.
+- **Alternative:** Three tables (`raw_erp`, `raw_quality`, `raw_documents`), as first sketched in the brief.
+- **Trade-off:** In one table, the raw columns are identical, so there's one loader pattern and links can point at a single table. The cost is that source-specific fields live inside the JSON rather than in typed columns. They get typed later, at the extraction and validation stage.
+- **Limitation:** Querying raw payload fields directly is clumsier, but nothing downstream needs to.
+- **Next step at a real customer:** Keep this "land raw, then refine" pattern. At scale the raw layer would usually move to object storage or a data lake, with Postgres holding the refined tables.
+
+---
+
+## D4. Plain SQL with `sqlite3`, no ORM
+
+- **Problem:** Database code has to be readable enough to walk through live.
+- **Decision:** Hand-written SQL in `schema.sql`, executed through the standard library's `sqlite3`.
+- **Alternative:** SQLAlchemy (an ORM).
+- **Trade-off:** It's a little more boilerplate, but every query is visible and there's no extra layer to explain.
+- **Limitation:** Switching databases means checking the SQL by hand. That is manageable because the schema uses only standard types and constraints.
+- **Next step:** Add a migration tool (e.g. Alembic) once the schema has to change on a live pilot database.
+
+---
+
+## D5. Similar-part relationships are computed, not stored
+
+- **Problem:** We must show "similar, not interchangeable" relationships, such as the 5 mm look-alike bracket.
+- **Decision:** `find_similar_parts()` computes similarity on demand from canonical part attributes. There is no stored "similar parts" table.
+- **Alternative:** Precompute and store a similarity table.
+- **Trade-off:** Results are always consistent with current data, and there's no stale table to keep in sync. Because a few hundred parts compare in milliseconds, nothing is lost.
+- **Limitation:** It won't scale to millions of parts.
+- **Next step:** At scale, narrow down candidates first (blocking or a vector index), then precompute and cache the results.

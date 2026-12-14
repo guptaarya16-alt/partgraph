@@ -2,7 +2,7 @@
 
 ## Monday Dec 14: working vertical slice
 - [x] Toolchain: uv + Python 3.12, git repo, .gitignore (CLAUDE.md excluded)
-- [ ] Database (Postgres via Docker, or SQLite fallback)
+- [x] Database: SQLite schema + db.py (decision D2)
 - [ ] Small fixture + ground truth (Bracket 42 story)
 - [ ] Ingest with provenance (idempotent)
 - [ ] Extract spec PDFs -> Pydantic
