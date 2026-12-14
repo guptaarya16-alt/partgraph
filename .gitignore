@@ -1,0 +1,19 @@
+# Private working context for Claude, not part of the public repo
+CLAUDE.md
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Local databases
+*.db
+*.sqlite
+
+# OS / editor
+.DS_Store
+.vscode/
