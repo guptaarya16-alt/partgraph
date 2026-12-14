@@ -71,3 +71,28 @@ Short records of the main design choices. Each one: problem, decision, alternati
 - **Trade-off:** Results are always consistent with current data, and there's no stale table to keep in sync. Because a few hundred parts compare in milliseconds, nothing is lost.
 - **Limitation:** It won't scale to millions of parts.
 - **Next step:** At scale, narrow down candidates first (blocking or a vector index), then precompute and cache the results.
+
+---
+
+## D6. A hidden "true world" with a separate answer key
+
+- **Problem:** Accuracy numbers are only meaningful if we know the right answers and the matcher can't see them. In real projects, accidental leakage (an ID column, file names, row order) is the most common way evaluations lie.
+- **Decision:** The generator builds a hidden list of true parts first, then derives messy ERP rows, quality reports and spec PDFs from it.
+  - Each record is created together with its answer, then the rows are shuffled, given neutral IDs (PO-40007, QR-7000, SPEC-3003) and split.
+  - Data goes to `data/<set>/` and answers go to `evaluation/<set>/`.
+- **Guarding against leaks:** tests check that no hidden key appears anywhere in `data/`, PDFs included. They also check that no pipeline module refers to `evaluation/` or the hidden world model.
+  - **Evidence:** the leakage test was checked by planting a leak on purpose; it failed as expected.
+- **Alternative:** Hand-written example records with labels.
+- **Trade-off:** More code up front, in exchange for regenerating separate dev and test sets with different part numbers, plus deterministic output (fixed seeds).
+- **Limitation:** The mess patterns are ones I chose. Real data will have patterns I didn't think of, so synthetic accuracy is an upper bound on behavior, not a real-world prediction.
+- **Next step at a real customer:** Replace the generator with a few hundred records labeled by the customer's own engineers and buyers, which becomes the pilot's acceptance test.
+
+---
+
+## D7. Dimensions: length and outer diameter instead of height
+
+- **Problem:** Shafts, bushings and bolts are round. Width and height can't describe them.
+- **Decision:** Store `thickness_mm`, `width_mm`, `length_mm`, `outer_diameter_mm`, `hole_count`, `hole_diameter_mm` and `hole_spacing_mm`. Each category uses the subset that applies; the rest stay NULL, meaning "doesn't apply or unknown", never zero.
+- **Alternative:** A flexible attribute table (one row per attribute, per part).
+- **Trade-off:** Fixed columns are easier to read, query and explain. A flexible table only pays off with dozens of part families.
+- **Next step at a real customer:** Map onto their PLM's classification scheme (e.g. category-specific attribute templates).
