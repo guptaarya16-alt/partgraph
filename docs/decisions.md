@@ -303,7 +303,7 @@ Short records of the main design choices. Each one: problem, decision, alternati
 - **Trade-off:**
   - A small local model is slower and sometimes picks the wrong tool or words an answer poorly.
   - It can only answer what the tools expose. That's a feature for trust and a limit for open-ended questions.
-- **Evidence:** Tool tests and agent-loop tests run with a scripted fake model, covering the step limit, the trace, read-only tools and the guardrail text. A no-Ollama test checks that the dashboard still renders with a clear message. A live quality check against the real model is pending (see progress).
+- **Evidence:** Tool tests and agent-loop tests run with a scripted fake model, covering the step limit, the trace, read-only tools and the guardrail text. A no-Ollama test checks that the dashboard still renders with a clear message. Live check on 15 questions (`docs/assistant-check.md`). Run 1 had 3 wrong answers, all from skipping the tools; two of them invented facts. After adding a code-level "look it up first" nudge and clearer tool routing: 12 correct, 3 weak, 0 wrong. These questions served as a dev set; a held-out question set is the next step.
 - **Next step at a real customer:**
   - Expose the same tools through MCP so the customer's own agents can use them.
   - Log every tool call for audit.

@@ -17,7 +17,8 @@
 - [x] Business functions: search, part 360, similar parts, price gaps, supplier quality
 - [x] Streamlit dashboard with review tab (`uv run streamlit run app.py`), pipeline command
 - [x] AI assistant tab: local model (Ollama) calling read-only tools, with a source trace (D16)
-- [ ] Install Ollama + pull model, run a live ~15-question quality check, record results honestly
+- [x] Live 15-question check with qwen3:8b: 12 correct / 3 weak / 0 wrong (`docs/assistant-check.md`)
+- [ ] (optional) Fresh held-out question set for the assistant
 
 ## Wednesday Dec 16: interview-ready
 - [ ] (morning, before freeze) A: multi-seed results in the evaluation report (mean + range).

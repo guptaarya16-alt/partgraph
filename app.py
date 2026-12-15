@@ -8,6 +8,7 @@ logic of its own, so nothing shown here can disagree with the tested code.
 """
 
 import json
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -271,8 +272,8 @@ with tab_eval:
 # ---------- Ask PartGraph (chatbot) ----------
 
 @st.cache_resource
-def llm_backend():
-    return OllamaBackend()
+def llm_backend(host: str | None = os.environ.get("OLLAMA_HOST")):
+    return OllamaBackend(host=host)
 
 
 with tab_chat:
@@ -281,7 +282,7 @@ with tab_chat:
                "same read-only functions this dashboard uses. It can't change data, approve matches "
                "or buy anything. Expand \"Sources used\" under an answer to see exactly what it looked up.")
     try:
-        ready, status = llm_backend().status()
+        ready, status = llm_backend(os.environ.get("OLLAMA_HOST")).status()
     except Exception as exc:      # e.g. the ollama package is missing
         ready, status = False, f"Chat unavailable: {exc}"
     (st.caption if ready else st.warning)(status)
@@ -302,7 +303,7 @@ with tab_chat:
         history = [turn for q, a in chat[-3:] for turn in history_turn(q, a)]
         with st.spinner("Looking it up…"):
             try:
-                answer = ask(conn, llm_backend(), question, history)
+                answer = ask(conn, llm_backend(os.environ.get("OLLAMA_HOST")), question, history)
             except Exception as exc:
                 st.error(f"The model call failed: {exc}")
                 st.stop()

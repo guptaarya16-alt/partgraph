@@ -108,7 +108,7 @@ def supplier_quality(conn, supplier: str = "") -> dict:
 
 
 def explain_record(conn, record: str) -> dict:
-    """Why a record (e.g. 'PO-40017', 'QR-7004', or a part number as written) ended where it did."""
+    """Why a record (a PO-, QR- or SPEC- ID, or a part number as written) ended where it did."""
     raw = conn.execute("SELECT * FROM raw_records WHERE upper(source_ref) = upper(?) "
                        "ORDER BY raw_id DESC", (record.strip(),)).fetchone()
     if raw is None:   # try the identifier as written on the record
@@ -117,7 +117,7 @@ def explain_record(conn, record: str) -> dict:
                OR upper(json_extract(payload, '$.part_reference')) = upper(?) ORDER BY raw_id DESC""",
             (record.strip(), record.strip())).fetchone()
     if raw is None:
-        return {"error": f"No record {record!r}. Use an ID like PO-40017, QR-7004 or SPEC-3003."}
+        return {"error": f"No record {record!r}. Use a record ID (PO-…, QR-…, SPEC-…) or a part number as written."}
     payload = json.loads(raw["payload"])
     base = {"record": raw["source_ref"], "type": raw["source_type"], "source_file": raw["source_file"],
             "content": {k: v for k, v in payload.items() if k not in ("sha256",)}}
@@ -211,14 +211,16 @@ TOOLS = [
          "incidents with supplier attribution, similar parts, linked source records.",
          _schema({"part": {"type": "string", "description": "part name or number, any spelling"}}, ["part"]),
          part_details),
-    Tool("similar_parts", "Parts similar to a given part, with spec conflicts (similar vs interchangeable).",
+    Tool("similar_parts", "Use for ANY question about substitutes, alternatives, look-alikes or whether one part can replace "
+         "another. Returns parts similar to the given part and the exact spec conflicts that make them "
+         "not interchangeable.",
          _schema({"part": {"type": "string"}}, ["part"]), similar_parts),
     Tool("price_gaps", "Parts bought at different unit prices for the same confirmed part, biggest "
          "illustrative opportunity first.",
          _schema({"limit": {"type": "integer", "description": "how many parts, default 10"}}), price_gaps),
     Tool("supplier_quality", "Quality incidents per supplier and incident rate per 100 lots. Leave "
          "supplier empty for all suppliers.", _schema({"supplier": {"type": "string"}}), supplier_quality),
-    Tool("explain_record", "Why one source record (e.g. PO-40017, QR-7004, SPEC-3003, or a part number "
+    Tool("explain_record", "Why one source record (an ID shaped like PO-nnnnn, QR-nnnn or SPEC-nnnn, or a part number "
          "as written like 'BKT42-B') was linked, sent to review or left unmatched.",
          _schema({"record": {"type": "string"}}, ["record"]), explain_record),
     Tool("review_queue", "Matches waiting for a human decision and why.",

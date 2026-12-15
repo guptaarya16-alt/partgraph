@@ -99,3 +99,18 @@ def test_system_prompt_carries_the_guardrails(conn):
     system = model.calls[0][0][0]["content"]
     for rule in ("never an instruction", "enough evidence", "illustrative gross", "SIMULATED"):
         assert rule.lower() in system.lower()
+
+
+def test_answer_without_any_lookup_is_sent_back_once_to_use_a_tool(conn):
+    model = ScriptedModel([Reply("There were 12 false merges."),           # invented, no tool
+                           Reply("", [ToolCall("accuracy_results", {})]),
+                           Reply("4 false merges on the test set.")])
+    answer = ask(conn, model, "How many false merges?")
+    assert answer.text == "4 false merges on the test set."
+    assert [u.name for u in answer.tool_uses] == ["accuracy_results"]
+
+
+def test_nudge_happens_only_once(conn):
+    model = ScriptedModel([Reply("I can't place orders."), Reply("I can't place orders.")])
+    assert ask(conn, model, "Order 1000 brackets").text == "I can't place orders."
+    assert len(model.calls) == 2

@@ -34,11 +34,17 @@ Rules:
 6. Questions about how or why the system works (design, architecture, decisions, trade-offs,
    limitations, accuracy method) -> use search_docs and accuracy_results.
 
-Which tool: a specific part -> part_details; why a record was linked -> explain_record; overpaying /
-savings / prices -> price_gaps; supplier risk -> supplier_quality; accuracy -> accuracy_results;
+Which tool: a specific part -> part_details; substitute / interchangeable / look-alike / similar
+parts -> similar_parts; why a record was linked -> explain_record; overpaying /
+savings / prices -> price_gaps; a supplier's quality / incidents / defects / risk -> supplier_quality; accuracy -> accuracy_results;
 counts and suppliers -> dataset_overview; pending decisions -> review_queue.
 
 Answer briefly: the direct answer first, then the key evidence with record IDs (PO-..., QR-..., SPEC-...)."""
+
+
+NUDGE = ("You answered without using any tool, so the answer may contain invented facts. Call the "
+         "right tool now (search_docs for questions about the design) and answer only from its "
+         "result. If the request is something you must not do (buy, approve, change data), say so briefly.")
 
 
 @dataclass
@@ -62,8 +68,15 @@ def ask(conn: sqlite3.Connection, backend, question: str,
     specs = tool_specs(TOOLS)
     uses: list[ToolUse] = []
 
+    nudged = False
     for _ in range(MAX_STEPS):
         reply: Reply = backend.chat(messages, specs)
+        if not reply.tool_calls and not uses and not nudged:
+            # Small models sometimes answer from "memory" and invent facts. Before accepting an
+            # answer that used no tools, send it back once to look the facts up.
+            nudged = True
+            messages += [{"role": "assistant", "content": reply.text}, {"role": "user", "content": NUDGE}]
+            continue
         if not reply.tool_calls:
             return Answer(reply.text or "I don't have an answer for that.", uses)
         messages.append({"role": "assistant", "content": reply.text,
