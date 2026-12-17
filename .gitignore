@@ -1,5 +1,7 @@
 # Private working context for Claude, not part of the public repo
 CLAUDE.md
+docs/progress.md
+docs/codebase-guide.md
 
 # Secrets
 .env
